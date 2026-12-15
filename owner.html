@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Portal — Catalog, Videos & Orders</title>
+  <style>
+    :root {
+      --bg-dark: #0b0e17;
+      --bg-card: #141927;
+      --bg-input: #1c2336;
+      --bg-box: #0f1420;
+      --accent: #ff2e63;
+      --accent-hover: #e01e50;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 28px 16px 64px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 46, 99, 0.15), transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(56, 189, 248, 0.10), transparent 45%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .top-bar h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+    }
+
+    .top-bar p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="url"],
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      color: var(--text-main);
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .btn-edit {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 6px;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      min-height: 20px;
+    }
+
+    .status-ok { color: var(--success); }
+    .status-err { color: var(--danger); }
+    .status-info { color: var(--text-muted); }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .thumb-img {
+      width: 56px;
+      height: 42px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: var(--bg-box);
+      display: block;
+    }
+
+    .hidden-section {
+      display: none;
+    }
+
+    @media (max-width: 680px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div>
+        <h1 id="ownerHeading">Owner Portal</h1>
+        <p id="ownerSubheading">Sign in with your License Key and Owner PIN</p>
+      </div>
+      <div class="top-actions">
+        <a id="openStoreBtn" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Open Storefront</a>
+        <button type="button" class="btn-secondary" id="logoutBtn" style="display: none;">Lock Session</button>
+      </div>
+    </div>
+
+    <div class="card" id="authCard">
+      <h2 class="card-title">Owner Sign-In (License Key + PIN)</h2>
+      <form id="authForm">
+        <div class="form-grid">
+          <div>
+            <label for="authClientId">Client ID *</label>
+            <input type="text" id="authClientId" placeholder="e.g., mme-bakery-6131" required />
+          </div>
+          <div>
+            <label for="authLicenseKey">License Key *</label>
+            <input type="text" id="authLicenseKey" placeholder="e.g., LIC-F061C4E0-FBE9" required />
+          </div>
+          <div class="full-width">
+            <label for="authOwnerPin">Owner PIN *</label>
+            <input type="password" id="authOwnerPin" placeholder="4-digit Owner PIN from Admin" required />
+          </div>
+          <div class="full-width">
+            <button type="submit" class="btn-primary" id="authBtn">Unlock Dashboard</button>
+          </div>
+        </div>
+        <div id="authStatus" class="status-msg status-info"></div>
+      </form>
+    </div>
+
+    <div id="workspaceSection" class="hidden-section">
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="catalogTab">Catalog</button>
+        <button type="button" class="tab-btn" data-tab="videosTab">Videos</button>
+        <button type="button" class="tab-btn" data-tab="ordersTab">Orders</button>
+        <button type="button" class="tab-btn" data-tab="settingsTab">Business Settings</button>
+      </div>
+
+      <!-- Catalog Tab -->
+      <div id="catalogTab" class="tab-panel active">
+        <div class="card">
+          <h2 class="card-title" id="itemFormTitle">Add Catalog Item</h2>
+          <form id="itemForm">
+            <input type="hidden" id="itemEditId" value="" />
+            <div class="form-grid">
+              <div>
+                <label for="itemName">Item / Product / Service Name *</label>
+                <input type="text" id="itemName" placeholder="e.g., Signature Pack or Custom Package" required />
+              </div>
+              <div>
+                <label for="itemPrice">Price *</label>
+                <input type="text" id="itemPrice" placeholder="e.g., UGX 85,000" required />
+              </div>
+              <div class="full-width">
+                <label for="itemImage">Image URL (optional — fallback image used if blank)</label>
+                <input type="text" id="itemImage" placeholder="https://..." />
+              </div>
+              <div class="full-width">
+                <label for="itemDesc">Description</label>
+                <textarea id="itemDesc" placeholder="Key details, options, or inclusions..."></textarea>
+              </div>
+              <div class="full-width" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="submit" class="btn-primary" id="saveItemBtn">Save Item</button>
+                <button type="button" class="btn-secondary" id="cancelEditBtn" style="display: none;">Cancel Edit</button>
+              </div>
+            </div>
+            <div id="itemStatus" class="status-msg status-info"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <h2 class="card-title" style="margin-bottom: 0;">Catalog Items</h2>
+            <button type="button" class="btn-secondary" id="refreshCatalogBtn">Refresh Catalog</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Name</th>
+                  <th>Price</th>
+                  <th>Description</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="catalogTableBody">
+                <tr><td colspan="5" style="color: var(--text-muted);">No items loaded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Videos Tab -->
+      <div id="videosTab" class="tab-panel">
+        <div class="card">
+          <h2 class="card-title">Post a Showcase Video</h2>
+          <form id="videoForm">
+            <div class="form-grid">
+              <div>
+                <label for="videoTitle">Video Title *</label>
+                <input type="text" id="videoTitle" placeholder="e.g., Inside Look / Product Demo" required />
+              </div>
+              <div>
+                <label for="videoUrl">Video Link (YouTube, MP4, or Google Drive) *</label>
+                <input type="url" id="videoUrl" placeholder="https://..." required />
+              </div>
+              <div class="full-width">
+                <button type="submit" class="btn-primary" id="saveVideoBtn">Publish Video</button>
+              </div>
+            </div>
+            <div id="videoStatus" class="status-msg status-info"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <h2 class="card-title" style="margin-bottom: 0;">Published Videos</h2>
+            <button type="button" class="btn-secondary" id="refreshVideosBtn">Refresh Videos</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Link</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="videosTableBody">
+                <tr><td colspan="3" style="color: var(--text-muted);">No videos posted yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Orders Tab -->
+      <div id="ordersTab" class="tab-panel">
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <h2 class="card-title" style="margin-bottom: 0;">Customer Orders & Inquiries</h2>
+            <button type="button" class="btn-secondary" id="refreshOrdersBtn">Refresh Orders</button>
+          </div>
+          <div id="ordersStatus" class="status-msg status-info" style="margin-top: 0; margin-bottom: 10px;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Phone</th>
+                  <th>Item & Option</th>
+                  <th>Fulfillment / Address</th>
+                  <th>Date & Notes</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody">
+                <tr><td colspan="5" style="color: var(--text-muted);">No orders loaded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div id="settingsTab" class="tab-panel">
+        <div class="card">
+          <h2 class="card-title">Business Settings</h2>
+          <form id="settingsForm">
+            <div class="form-grid">
+              <div>
+                <label for="setBusinessName">Business Name *</label>
+                <input type="text" id="setBusinessName" required />
+              </div>
+              <div>
+                <label for="setWhatsapp">WhatsApp Number (digits with country code)</label>
+                <input type="tel" id="setWhatsapp" placeholder="e.g., 256746803012" />
+              </div>
+              <div class="full-width">
+                <label for="setTagline">Storefront Tagline</label>
+                <input type="text" id="setTagline" placeholder="Browse items, watch videos, or order on WhatsApp" />
+              </div>
+              <div class="full-width">
+                <button type="submit" class="btn-primary" id="saveSettingsBtn">Save Settings</button>
+              </div>
+            </div>
+            <div id="settingsStatus" class="status-msg status-info"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxFtIkWrrJXR_dvt9ut_XMjEF3naK5nglQvNCRGiW_dgXt0N00t_t4FXzr5zSAQpvUu/exec";
+
+    let activeSession = {
+      clientId: "",
+      licenseKey: "",
+      ownerPin: "",
+      items: [],
+      videos: [],
+      orders: [],
+      settings: {}
+    };
+
+    function resolveInitialClientId() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = (params.get("client") || params.get("client_id") || "").trim();
+      if (fromUrl) {
+        try {
+          sessionStorage.setItem("gnt_owner_client_id", fromUrl);
+        } catch (err) {
+          // Ignore storage error
+        }
+        return fromUrl;
+      }
+
+      try {
+        return (sessionStorage.getItem("gnt_owner_client_id") || "").trim();
+      } catch (err) {
+        return "";
+      }
+    }
+
+    function syncStoreLink(clientId) {
+      const linkEl = document.getElementById("openStoreBtn");
+      if (clientId) {
+        linkEl.href = GITHUB_BASE + "/index.html?client=" + encodeURIComponent(clientId);
+      } else {
+        linkEl.href = GITHUB_BASE + "/index.html";
+      }
+    }
+
+    function setMsg(id, text, type) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = "status-msg status-" + (type || "info");
+    }
+
+    function makeItemFallback(label) {
+      const clean = String(label || "Item").replace(/[<>&"]/g, "").slice(0, 20);
+      const svg =
+        '<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="120" height="90" viewBox="0 0 120 90">' +
+        '<rect width="120" height="90" fill="#1b2234"/>' +
+        '<text x="60" y="50" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">' +
+        clean +
+        "</text></svg>";
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    async function callApi(payload) {
+      const fullPayload = Object.assign({}, payload, {
+        clientId: activeSession.clientId || payload.clientId,
+        client_id: activeSession.clientId || payload.client_id,
+        licenseKey: activeSession.licenseKey || payload.licenseKey,
+        pin: activeSession.ownerPin || payload.pin,
+        ownerPin: activeSession.ownerPin || payload.ownerPin
+      });
+
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(fullPayload)
+      });
+      const raw = await res.text();
+      if (!res.ok) {
+        throw new Error("HTTP " + res.status + ": " + raw.slice(0, 120));
+      }
+      const parsed = JSON.parse(raw);
+      if (parsed.success === false || parsed.ok === false || parsed.error) {
+        throw new Error(parsed.error || parsed.message || "Backend request failed.");
+      }
+      return parsed.data || parsed;
+    }
+
+    function applyDashboardData(data) {
+      const settings = data.settings || {};
+      activeSession.settings = settings;
+      activeSession.items = data.catalog || data.cakes || data.items || [];
+      activeSession.videos = data.videos || [];
+      activeSession.orders = data.orders || [];
+
+      const bName = settings.businessName || settings.business_name || data.businessName || activeSession.clientId;
+      document.getElementById("ownerHeading").textContent = bName + " — Owner Portal";
+      document.getElementById("ownerSubheading").textContent = "Client ID: " + activeSession.clientId;
+
+      document.getElementById("setBusinessName").value = bName;
+      document.getElementById("setWhatsapp").value = settings.whatsapp || settings.phone || "";
+      document.getElementById("setTagline").value = settings.tagline || "";
+
+      renderCatalogTable(activeSession.items);
+      renderVideosTable(activeSession.videos);
+      renderOrdersTable(activeSession.orders);
+    }
+
+    function renderCatalogTable(items) {
+      const tbody = document.getElementById("catalogTableBody");
+      tbody.innerHTML = "";
+
+      if (!Array.isArray(items) || items.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 5;
+        td.style.color = "var(--text-muted)";
+        td.textContent = "No items in catalog yet. Add your first item above.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      items.forEach(function(item, idx) {
+        const id = item.id || item.itemId || item.cakeId || item.rowId || String(idx);
+        const name = item.name || item.title || "Untitled Item";
+        const price = item.price || "";
+        const desc = item.description || item.desc || "";
+        const imgUrl = String(item.image || item.imageUrl || item.img || "").trim();
+        const fallback = makeItemFallback(name);
+
+        const tr = document.createElement("tr");
+
+        const tdImg = document.createElement("td");
+        const img = document.createElement("img");
+        img.className = "thumb-img";
+        img.alt = name;
+        img.src = imgUrl || fallback;
+        img.onerror = function() {
+          img.onerror = null;
+          img.src = fallback;
+        };
+        tdImg.appendChild(img);
+
+        const tdName = document.createElement("td");
+        tdName.textContent = name;
+
+        const tdPrice = document.createElement("td");
+        tdPrice.textContent = price;
+
+        const tdDesc = document.createElement("td");
+        tdDesc.textContent = desc;
+
+        const tdAct = document.createElement("td");
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn-edit";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", function() {
+          startEditItem({ id: id, name: name, price: price, description: desc, image: imgUrl });
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-danger";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", function() {
+          deleteCatalogItem(id, name);
+        });
+
+        tdAct.appendChild(editBtn);
+        tdAct.appendChild(delBtn);
+
+        tr.appendChild(tdImg);
+        tr.appendChild(tdName);
+        tr.appendChild(tdPrice);
+        tr.appendChild(tdDesc);
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderVideosTable(videos) {
+      const tbody = document.getElementById("videosTableBody");
+      tbody.innerHTML = "";
+
+      if (!Array.isArray(videos) || videos.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 3;
+        td.style.color = "var(--text-muted)";
+        td.textContent = "No videos posted yet.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      videos.forEach(function(vid, idx) {
+        const id = vid.id || vid.videoId || String(idx);
+        const title = vid.title || "Showcase Video";
+        const url = vid.url || "";
+
+        const tr = document.createElement("tr");
+
+        const tdTitle = document.createElement("td");
+        tdTitle.textContent = title;
+
+        const tdLink = document.createElement("td");
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.style.color = "#93c5fd";
+        a.textContent = url;
+        tdLink.appendChild(a);
+
+        const tdAct = document.createElement("td");
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-danger";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", function() {
+          deleteVideoItem(id, title);
+        });
+        tdAct.appendChild(delBtn);
+
+        tr.appendChild(tdTitle);
+        tr.appendChild(tdLink);
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderOrdersTable(orders) {
+      const tbody = document.getElementById("ordersTableBody");
+      const statusEl = document.getElementById("ordersStatus");
+      tbody.innerHTML = "";
+
+      if (!Array.isArray(orders) || orders.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 5;
+        td.style.color = "var(--text-muted)";
+        td.textContent = "No orders recorded yet.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        statusEl.textContent = "0 order(s).";
+        return;
+      }
+
+      statusEl.textContent = "Showing " + orders.length + " order(s).";
+
+      orders.forEach(function(ord) {
+        const tr = document.createElement("tr");
+
+        const tdCust = document.createElement("td");
+        tdCust.textContent = ord.customerName || ord.customer_name || ord.name || "Customer";
+
+        const tdPhone = document.createElement("td");
+        tdPhone.textContent = ord.customerPhone || ord.customer_phone || ord.phone || "";
+
+        const tdItem = document.createElement("td");
+        const itemName = ord.item || ord.cake || ord.cakeName || "";
+        const specOpt = ord.specsOption || ord.specs_option || ord.sizeFlavor || ord.size_flavor || "";
+        tdItem.textContent = specOpt ? (itemName + " — " + specOpt) : itemName;
+
+        const tdFul = document.createElement("td");
+        const ful = ord.fulfillment || "";
+        const addr = ord.deliveryAddress || ord.delivery_address || "";
+        tdFul.textContent = addr ? (ful + ": " + addr) : ful;
+
+        const tdDate = document.createElement("td");
+        const dt = ord.preferredDate || ord.preferred_date || "";
+        const notes = ord.notes || "";
+        tdDate.textContent = notes ? (dt + " (" + notes + ")") : dt;
+
+        tr.appendChild(tdCust);
+        tr.appendChild(tdPhone);
+        tr.appendChild(tdItem);
+        tr.appendChild(tdFul);
+        tr.appendChild(tdDate);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function startEditItem(item) {
+      document.getElementById("itemEditId").value = item.id || "";
+      document.getElementById("itemName").value = item.name || "";
+      document.getElementById("itemPrice").value = item.price || "";
+      document.getElementById("itemImage").value = item.image || "";
+      document.getElementById("itemDesc").value = item.description || "";
+      document.getElementById("itemFormTitle").textContent = "Edit Catalog Item";
+      document.getElementById("saveItemBtn").textContent = "Update Item";
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+    }
+
+    function resetItemForm() {
+      document.getElementById("itemEditId").value = "";
+      document.getElementById("itemForm").reset();
+      document.getElementById("itemFormTitle").textContent = "Add Catalog Item";
+      document.getElementById("saveItemBtn").textContent = "Save Item";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    async function refreshOwnerData() {
+      if (!activeSession.clientId || !activeSession.licenseKey || !activeSession.ownerPin) return;
+      const data = await callApi({ action: "ownerLogin" });
+      applyDashboardData(data);
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const cid = document.getElementById("authClientId").value.trim();
+      const lic = document.getElementById("authLicenseKey").value.trim();
+      const pin = document.getElementById("authOwnerPin").value.trim();
+      const btn = document.getElementById("authBtn");
+
+      if (!cid || !lic || !pin) {
+        setMsg("authStatus", "Enter Client ID, License Key, and Owner PIN.", "err");
+        return;
+      }
+
+      btn.disabled = true;
+      setMsg("authStatus", "Verifying License Key and Owner PIN...", "info");
+
+      try {
+        activeSession.clientId = cid;
+        activeSession.licenseKey = lic;
+        activeSession.ownerPin = pin;
+
+        const data = await callApi({ action: "ownerLogin" });
+
+        try {
+          sessionStorage.setItem("gnt_owner_client_id", cid);
+        } catch (err) {
+          // Ignore storage error
+        }
+
+        syncStoreLink(cid);
+        applyDashboardData(data);
+
+        document.getElementById("authCard").classList.add("hidden-section");
+        document.getElementById("workspaceSection").classList.remove("hidden-section");
+        document.getElementById("logoutBtn").style.display = "inline-flex";
+        setMsg("authStatus", "", "info");
+      } catch (err) {
+        activeSession.licenseKey = "";
+        activeSession.ownerPin = "";
+        console.error("Owner login error:", err);
+        setMsg("authStatus", "Access error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleItemSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById("saveItemBtn");
+      const editId = document.getElementById("itemEditId").value.trim();
+      const payload = {
+        action: editId ? "updateItem" : "addItem",
+        id: editId,
+        itemId: editId,
+        name: document.getElementById("itemName").value.trim(),
+        price: document.getElementById("itemPrice").value.trim(),
+        image: document.getElementById("itemImage").value.trim(),
+        description: document.getElementById("itemDesc").value.trim()
+      };
+
+      btn.disabled = true;
+      setMsg("itemStatus", editId ? "Updating item..." : "Saving item...", "info");
+
+      try {
+        await callApi(payload);
+        resetItemForm();
+        await refreshOwnerData();
+        setMsg("itemStatus", "Catalog updated successfully.", "ok");
+      } catch (err) {
+        console.error("Save item error:", err);
+        setMsg("itemStatus", "Error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteCatalogItem(id, name) {
+      if (!window.confirm('Delete "' + name + '" from catalog?')) return;
+      setMsg("itemStatus", "Deleting item...", "info");
+      try {
+        await callApi({ action: "deleteItem", id: id, itemId: id });
+        await refreshOwnerData();
+        setMsg("itemStatus", "Item deleted.", "ok");
+      } catch (err) {
+        console.error("Delete item error:", err);
+        setMsg("itemStatus", "Error: " + err.message, "err");
+      }
+    }
+
+    async function handleVideoSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById("saveVideoBtn");
+      const title = document.getElementById("videoTitle").value.trim();
+      const url = document.getElementById("videoUrl").value.trim();
+
+      btn.disabled = true;
+      setMsg("videoStatus", "Publishing video...", "info");
+
+      try {
+        await callApi({ action: "addVideo", title: title, url: url });
+        document.getElementById("videoForm").reset();
+        await refreshOwnerData();
+        setMsg("videoStatus", "Video published to storefront.", "ok");
+      } catch (err) {
+        console.error("Save video error:", err);
+        setMsg("videoStatus", "Error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteVideoItem(id, title) {
+      if (!window.confirm('Remove video "' + title + '"?')) return;
+      setMsg("videoStatus", "Removing video...", "info");
+      try {
+        await callApi({ action: "deleteVideo", id: id, videoId: id });
+        await refreshOwnerData();
+        setMsg("videoStatus", "Video removed.", "ok");
+      } catch (err) {
+        console.error("Delete video error:", err);
+        setMsg("videoStatus", "Error: " + err.message, "err");
+      }
+    }
+
+    async function handleSettingsSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById("saveSettingsBtn");
+      const bName = document.getElementById("setBusinessName").value.trim();
+      const whatsapp = document.getElementById("setWhatsapp").value.trim().replace(/[^0-9]/g, "");
+      const tagline = document.getElementById("setTagline").value.trim();
+
+      btn.disabled = true;
+      setMsg("settingsStatus", "Saving business settings...", "info");
+
+      try {
+        await callApi({
+          action: "updateSettings",
+          businessName: bName,
+          whatsapp: whatsapp,
+          tagline: tagline
+        });
+        await refreshOwnerData();
+        setMsg("settingsStatus", "Settings saved.", "ok");
+      } catch (err) {
+        console.error("Save settings error:", err);
+        setMsg("settingsStatus", "Error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(function(btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === tabId);
+      });
+      document.querySelectorAll(".tab-panel").forEach(function(panel) {
+        panel.classList.toggle("active", panel.id === tabId);
+      });
+    }
+
+    function lockSession() {
+      activeSession = { clientId: "", licenseKey: "", ownerPin: "", items: [], videos: [], orders: [], settings: {} };
+      document.getElementById("workspaceSection").classList.add("hidden-section");
+      document.getElementById("authCard").classList.remove("hidden-section");
+      document.getElementById("logoutBtn").style.display = "none";
+      document.getElementById("authOwnerPin").value = "";
+      setMsg("authStatus", "Session locked.", "info");
+    }
+
+    document.getElementById("authForm").addEventListener("submit", handleAuthSubmit);
+    document.getElementById("itemForm").addEventListener("submit", handleItemSubmit);
+    document.getElementById("cancelEditBtn").addEventListener("click", resetItemForm);
+    document.getElementById("videoForm").addEventListener("submit", handleVideoSubmit);
+    document.getElementById("settingsForm").addEventListener("submit", handleSettingsSubmit);
+    document.getElementById("logoutBtn").addEventListener("click", lockSession);
+
+    document.getElementById("refreshCatalogBtn").addEventListener("click", async function() {
+      setMsg("itemStatus", "Refreshing catalog...", "info");
+      try {
+        await refreshOwnerData();
+        setMsg("itemStatus", "Catalog refreshed.", "ok");
+      } catch (err) {
+        setMsg("itemStatus", "Error: " + err.message, "err");
+      }
+    });
+
+    document.getElementById("refreshVideosBtn").addEventListener("click", async function() {
+      setMsg("videoStatus", "Refreshing videos...", "info");
+      try {
+        await refreshOwnerData();
+        setMsg("videoStatus", "Videos refreshed.", "ok");
+      } catch (err) {
+        setMsg("videoStatus", "Error: " + err.message, "err");
+      }
+    });
+
+    document.getElementById("refreshOrdersBtn").addEventListener("click", async function() {
+      setMsg("ordersStatus", "Refreshing orders...", "info");
+      try {
+        await refreshOwnerData();
+      } catch (err) {
+        setMsg("ordersStatus", "Error: " + err.message, "err");
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        switchTab(btn.getAttribute("data-tab"));
+      });
+    });
+
+    const initialClient = resolveInitialClientId();
+    if (initialClient) {
+      document.getElementById("authClientId").value = initialClient;
+    }
+    syncStoreLink(initialClient);
+  </script>
+</body>
+</html>
